@@ -1,0 +1,2894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tahmid Abrar Zidan | AI-Powered Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Add jsPDF library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Add Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-dark: #0a0a0a;
+            --secondary-dark: #1a1a1a;
+            --accent-dark: #2a2a2a;
+            --text-dark: #ffffff;
+            --text-secondary-dark: #a0aec0;
+            
+            --primary-light: #ffffff;
+            --secondary-light: #f8fafc;
+            --accent-light: #e2e8f0;
+            --text-light: #1e293b;
+            --text-secondary-light: #64748b;
+            
+            --gradient-dark: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            --gradient-light: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%);
+            
+            --bot-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            --user-gradient: linear-gradient(135deg, #10b981, #059669);
+            --accent-gradient: linear-gradient(135deg, #f59e0b, #d97706);
+            
+            --shadow-elevated: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-floating: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --shadow-glow: 0 0 25px rgba(59, 130, 246, 0.5);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Enhanced Dark Mode */
+        body.dark-mode {
+            background: var(--gradient-dark);
+            color: #ffffff !important;
+        }
+
+        body.dark-mode .hero-subtitle,
+        body.dark-mode .stat-label,
+        body.dark-mode .nav-link,
+        body.dark-mode .text-gray-400,
+        body.dark-mode .text-secondary,
+        body.dark-mode .hint-text,
+        body.dark-mode .timestamp,
+        body.dark-mode .modal-message,
+        body.dark-mode .text-muted {
+            color: #a0aec0 !important;
+        }
+
+        body.dark-mode .text-dark,
+        body.dark-mode .skill-name,
+        body.dark-mode .font-bold:not(.gradient-text),
+        body.dark-mode .card h3,
+        body.dark-mode .card p:not(.text-gray-400),
+        body.dark-mode .message-content,
+        body.dark-mode .bubble,
+        body.dark-mode .contact-item h3,
+        body.dark-mode .timeline-item h4,
+        body.dark-mode .modal-title {
+            color: #ffffff !important;
+        }
+
+        body.dark-mode .card {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Enhanced Light Mode */
+        body.light-mode {
+            background: var(--gradient-light);
+            color: #1e293b !important;
+        }
+
+        body.light-mode .hero-subtitle,
+        body.light-mode .stat-label,
+        body.light-mode .nav-link,
+        body.light-mode .text-gray-400,
+        body.light-mode .text-secondary,
+        body.light-mode .hint-text,
+        body.light-mode .timestamp,
+        body.light-mode .modal-message,
+        body.light-mode .text-muted {
+            color: #64748b !important;
+        }
+
+        body.light-mode .text-dark,
+        body.light-mode .skill-name,
+        body.light-mode .font-bold:not(.gradient-text),
+        body.light-mode .card h3,
+        body.light-mode .card p:not(.text-gray-400),
+        body.light-mode .message-content,
+        body.light-mode .bubble,
+        body.light-mode .contact-item h3,
+        body.light-mode .timeline-item h4,
+        body.light-mode .modal-title {
+            color: #1e293b !important;
+        }
+
+        body.light-mode .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+
+        /* Improved Portfolio Layout */
+        .portfolio-container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .portfolio-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* Enhanced Chatbot Sidebar */
+        .chatbot-sidebar {
+            width: 420px;
+            min-width: 420px;
+            background: var(--gradient-dark);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            height: 100vh;
+            position: fixed;
+            right: 0;
+            top: 0;
+        }
+
+        .chatbot-sidebar.collapsed {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        /* Enhanced Chatbot Toggle Button */
+        .chatbot-toggle-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 60px;
+            height: 60px;
+            background: var(--bot-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            box-shadow: var(--shadow-floating);
+            z-index: 999;
+            border: none;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+
+        .chatbot-toggle-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .chatbot-toggle-btn.chat-open {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .chatbot-toggle-btn.collapsed {
+            background: var(--bot-gradient);
+        }
+
+        /* Enhanced Header Spacing */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 6rem 2rem 4rem;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            padding-top: 2rem;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Profile Picture */
+        .profile-picture {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid transparent;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899) border-box;
+            box-shadow: var(--shadow-floating), var(--shadow-glow);
+            transition: all 0.5s ease;
+            margin-bottom: 2rem;
+        }
+
+        .profile-picture:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.7);
+        }
+
+        /* Enhanced Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.03;
+        }
+        
+        .animated-bg.dark {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(236, 72, 153, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 60% 60%, rgba(245, 158, 11, 0.05) 0%, transparent 50%);
+            animation: pulseBackground 20s ease-in-out infinite alternate;
+        }
+        
+        .animated-bg.light {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(148, 163, 184, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(148, 163, 184, 0.05) 0%, transparent 50%);
+            animation: pulseBackground 20s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulseBackground {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* Enhanced Scan Lines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.02) 50%);
+            background-size: 100% 3px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.2;
+            animation: scanlines 8s linear infinite;
+        }
+        
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(3px); }
+        }
+
+        /* Enhanced Hero Stats */
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 1.5rem;
+            padding: 2rem 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            min-width: 220px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+            transform: translateX(-100%);
+        }
+
+        .stat-card:hover::before {
+            animation: shine 1.5s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: var(--shadow-floating), var(--shadow-glow);
+            border-color: #3b82f6;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* Enhanced Section Styling */
+        .section {
+            padding: 8rem 0;
+            position: relative;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 4rem;
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 0;
+            width: 80px;
+            height: 6px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 3px;
+        }
+
+        /* Enhanced Cards */
+        .card {
+            border-radius: 2rem;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid transparent;
+        }
+
+        body.dark-mode .card {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        body.light-mode .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover::before {
+            opacity: 0.3;
+        }
+
+        .card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: var(--shadow-floating), var(--shadow-glow);
+            border-color: transparent;
+        }
+
+        /* Enhanced Navigation */
+        .main-nav {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(30px);
+            border-radius: 3rem;
+            padding: 1rem 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 1000;
+            display: flex;
+            gap: 3rem;
+            box-shadow: var(--shadow-elevated);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .main-nav {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+
+        .main-nav:hover {
+            background: rgba(15, 23, 42, 0.98);
+            box-shadow: var(--shadow-floating);
+        }
+
+        body.light-mode .main-nav:hover {
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        /* Enhanced Action Buttons */
+        .action-button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 1.25rem 2.5rem;
+            border-radius: 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-elevated);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+            transform: translateX(-100%);
+        }
+
+        .action-button:hover::before {
+            animation: shine 1s ease;
+        }
+
+        .action-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: var(--shadow-floating), var(--shadow-glow);
+        }
+
+        /* Enhanced Chat Container */
+        .chat-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+        
+        .messages-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .messages-area::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        
+        .messages-area::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+        }
+        
+        .message {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            animation: messageAppear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes messageAppear {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-elevated);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            font-size: 1.2rem;
+        }
+        
+        .avatar.bot {
+            background: var(--bot-gradient);
+        }
+        
+        .avatar.user {
+            background: var(--user-gradient);
+        }
+        
+        .message-content {
+            max-width: 85%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .message.user .message-content {
+            align-items: flex-end;
+        }
+        
+        .bubble {
+            padding: 1.25rem 1.5rem;
+            border-radius: 1.25rem;
+            box-shadow: var(--shadow-elevated);
+            position: relative;
+            backdrop-filter: blur(20px);
+            border: 1px solid transparent;
+            background-clip: padding-box;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .bubble.bot {
+            background: rgba(30, 41, 59, 0.9);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .light-mode .bubble.bot {
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .bubble.user {
+            background: rgba(15, 23, 42, 0.9);
+            border-right: 4px solid #10b981;
+        }
+        
+        .light-mode .bubble.user {
+            background: rgba(248, 250, 252, 0.95);
+        }
+        
+        .bubble:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-glow);
+        }
+        
+        .timestamp {
+            font-size: 0.75rem;
+            padding: 0 0.75rem;
+            font-weight: 500;
+        }
+        
+        /* Input Area */
+        .input-area {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(30px);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .light-mode .input-area {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        
+        .input-wrapper {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-elevated);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .light-mode .input-wrapper {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+        
+        .input-wrapper:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15), var(--shadow-glow);
+            transform: translateY(-2px);
+        }
+        
+        textarea {
+            width: 100%;
+            background: transparent;
+            padding: 1.25rem 1.5rem;
+            border: none;
+            outline: none;
+            resize: none;
+            border-radius: 1rem;
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1.5;
+            font-weight: 500;
+            max-height: 150px;
+        }
+        
+        textarea::placeholder {
+            color: rgba(148, 163, 184, 0.7);
+        }
+        
+        .send-button {
+            width: 55px;
+            height: 55px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-elevated);
+            background: var(--bot-gradient);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+        }
+        
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: var(--shadow-floating), var(--shadow-glow);
+        }
+        
+        .send-button:disabled {
+            background: rgba(30, 41, 59, 0.5);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .light-mode .send-button:disabled {
+            background: rgba(226, 232, 240, 0.8);
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            animation: slideUp 0.5s ease;
+        }
+        
+        .action-chip {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.75rem 1.25rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-elevated);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .light-mode .action-chip {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+        
+        .action-chip:hover {
+            background: rgba(59, 130, 246, 0.9);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-elevated), var(--shadow-glow);
+        }
+        
+        /* Confirmation Modal */
+        .confirmation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+        }
+        
+        .confirmation-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: rgba(30, 41, 59, 0.98);
+            border-radius: 2rem;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-floating), var(--shadow-glow);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(30px);
+        }
+        
+        .light-mode .modal-content {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+        
+        .confirmation-modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        /* Chat Header */
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            flex-shrink: 0;
+        }
+        
+        .light-mode .sidebar-header {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: rgba(226, 232, 240, 0.8);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .header-avatar {
+            position: relative;
+        }
+        
+        .online-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border-radius: 50%;
+            border: 2px solid rgba(15, 23, 42, 0.95);
+        }
+        
+        .chat-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .chat-control-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .light-mode .chat-control-btn {
+            background: rgba(226, 232, 240, 0.8);
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #1e293b;
+        }
+        
+        .chat-control-btn:hover {
+            background: rgba(59, 130, 246, 0.9);
+            transform: scale(1.1);
+        }
+        
+        /* Skill bars */
+        .skill-item {
+            margin-bottom: 1.5rem;
+        }
+        
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .skill-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .skill-percentage {
+            font-weight: 700;
+            color: #3b82f6;
+        }
+        
+        .skill-bar {
+            height: 10px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .light-mode .skill-bar {
+            background: rgba(226, 232, 240, 0.8);
+        }
+        
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 5px;
+            transition: width 1.5s ease-in-out;
+        }
+        
+        /* Contact info */
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .contact-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.5rem;
+            top: 0.5rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 3px solid rgba(30, 41, 59, 0.9);
+        }
+        
+        .timeline-date {
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Chat commands */
+        .chat-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .command-chip {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .command-chip:hover {
+            background: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Message actions */
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .msg-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: inherit;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .msg-action-btn:hover {
+            background: rgba(59, 130, 246, 0.5);
+            transform: scale(1.1);
+        }
+        
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(100vw, 100vh) rotate(360deg); }
+        }
+        
+        /* Shine animation */
+        @keyframes shine {
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Social Links */
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .light-mode .social-link {
+            background: rgba(255, 255, 255, 0.95);
+            border-color: rgba(226, 232, 240, 0.8);
+            color: #1e293b;
+        }
+        
+        .social-link:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+        
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .project-card {
+            border-radius: 1.5rem;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        body.dark-mode .project-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        body.light-mode .project-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-floating);
+        }
+        
+        .project-tag {
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+        }
+        
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 1rem;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Hero layout */
+        .hero-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        
+        /* Achievement badge */
+        .achievement-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-floating);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideInRight 0.5s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Elegant divider */
+        .elegant-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
+            margin: 2rem 0;
+        }
+        
+        /* Elegant card header */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        body.light-mode .card-header {
+            border-bottom-color: rgba(226, 232, 240, 0.8);
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Enhanced list items */
+        .enhanced-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        body.light-mode .enhanced-list li {
+            border-bottom-color: rgba(226, 232, 240, 0.5);
+        }
+        
+        .enhanced-list li:last-child {
+            border-bottom: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .chatbot-sidebar {
+                width: 380px;
+                min-width: 380px;
+            }
+            
+            .hero-title {
+                font-size: 4rem;
+            }
+            
+            .profile-picture {
+                width: 240px;
+                height: 240px;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .chatbot-sidebar {
+                width: 350px;
+                min-width: 350px;
+            }
+            
+            .hero-title {
+                font-size: 3.5rem;
+            }
+            
+            .section-title {
+                font-size: 3rem;
+            }
+            
+            .hero-layout {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            
+            .profile-picture {
+                width: 220px;
+                height: 220px;
+                margin: 0 auto;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .chatbot-sidebar {
+                width: 100%;
+                min-width: 100%;
+            }
+            
+            .portfolio-content {
+                padding-right: 2rem;
+                transition: none;
+            }
+            
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .hero-stats {
+                gap: 1.5rem;
+            }
+            
+            .stat-card {
+                min-width: 180px;
+                padding: 1.5rem 2rem;
+            }
+            
+            .section {
+                padding: 6rem 0;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-nav {
+                top: 1rem;
+                padding: 0.75rem 1.5rem;
+                gap: 1.5rem;
+                font-size: 0.85rem;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-stats {
+                gap: 1rem;
+            }
+            
+            .stat-card {
+                min-width: calc(50% - 1rem);
+                padding: 1.25rem 1.5rem;
+            }
+            
+            .stat-value {
+                font-size: 2.5rem;
+            }
+            
+            .section {
+                padding: 5rem 0;
+            }
+            
+            .section-title {
+                font-size: 2.25rem;
+            }
+            
+            .chat-controls {
+                display: none;
+            }
+            
+            .profile-picture {
+                width: 200px;
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .portfolio-content {
+                padding: 2rem 1.5rem;
+            }
+            
+            .hero-title {
+                font-size: 2.25rem;
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+            }
+            
+            .stat-card {
+                min-width: 100%;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .contact-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-layout {
+                gap: 2rem;
+            }
+            
+            .profile-picture {
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <!-- Animated background -->
+    <div class="animated-bg dark"></div>
+    
+    <!-- Scan lines effect -->
+    <div class="scanlines"></div>
+    
+    <!-- Floating particles -->
+    <div class="particles" id="particlesContainer"></div>
+    
+    <!-- Achievement badge -->
+    <div class="achievement-badge" id="achievementBadge" style="display: none;">
+        <i class="fas fa-trophy"></i>
+        <span>New Achievement Unlocked!</span>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Clear Conversation</h3>
+            <p class="modal-message">Are you sure you want to clear all messages? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="cancelClear">Cancel</button>
+                <button class="modal-btn confirm" id="confirmClear">Clear All</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Navigation -->
+    <nav class="main-nav">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#education" class="nav-link">Education</a>
+        <a href="#research" class="nav-link">Research</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <button class="theme-toggle ml-4" id="themeToggle" title="Toggle theme">
+            <i class="fas fa-moon"></i>
+        </button>
+    </nav>
+
+    <!-- Portfolio Container -->
+    <div class="portfolio-container">
+        <!-- Main Content -->
+        <div class="portfolio-content" id="portfolioContent">
+            <!-- Hero Section -->
+            <section class="hero-section" id="home">
+                <div class="hero-content">
+                    <div class="hero-layout">
+                        <div class="flex flex-col items-center lg:items-start">
+                            <!-- Profile Picture -->
+                            <img src="https://i.postimg.cc/fyfFBG5N/Photo-of-Tahmid-Abrar-Zidan.jpg" 
+                                 alt="Tahmid Abrar Zidan" 
+                                 class="profile-picture"
+                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';">
+                            
+                            <h1 class="hero-title text-center lg:text-left">Tahmid Abrar Zidan</h1>
+                            <p class="hero-subtitle text-center lg:text-left">Passionate Gamer • 3D Artist • Private IELTS Consultant • Computer Engineer</p>
+                            
+                            <div class="social-links">
+                                <a href="https://github.com/ZidanAbrar" class="social-link" target="_blank" title="GitHub">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="mailto:tahmidzidanabrar75@gmail.com" class="social-link" title="Email">
+                                    <i class="fas fa-envelope"></i>
+                                </a>
+                                <a href="https://www.youtube.com/@masterh.hasashi4587" class="social-link" target="_blank" title="YouTube">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/in/tahmid-zidan-09aa44303/" class="social-link" target="_blank" title="LinkedIn">
+                                    <i class="fab fa-linkedin"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="hero-stats">
+                                <div class="stat-card">
+                                    <div class="stat-value">3.97</div>
+                                    <div class="stat-label">CGPA (Highest Distinction)</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">8.0</div>
+                                    <div class="stat-label">IELTS Score</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">5+</div>
+                                    <div class="stat-label">Certifications</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-value">10+</div>
+                                    <div class="stat-label">Projects</div>
+                                </div>
+                            </div>
+                            
+                            <div class="elegant-divider"></div>
+                            
+                            <div class="flex flex-col gap-4">
+                                <p class="text-muted text-lg">A passionate Computer Science, Video Game and AI Enthusiast with exceptional academic achievements, 3D modeling skills and multilingual expertise.</p>
+                                
+                                <div class="flex gap-6 flex-wrap">
+                                    <button class="action-button" onclick="scrollToSection('contact')">
+                                        <i class="fas fa-envelope"></i> Contact Me
+                                    </button>
+                                    <button class="action-button" onclick="toggleChatbot()">
+                                        <i class="fas fa-robot"></i> Ask AI Assistant
+                                    </button>
+                                    <button class="action-button" onclick="downloadResume()">
+                                        <i class="fas fa-download"></i> Download CV
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Education Section -->
+            <section class="section" id="education">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title">Academic Excellence</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="fas fa-university"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold">BRAC University</h3>
+                                    <p class="text-muted font-medium">Department of Computer Science and Engineering</p>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-date">2021 - 2025</div>
+                                    <h4 class="font-bold text-xl mb-3">Bachelor of Science in Computer Science</h4>
+                                    <p class="text-muted mb-4">Graduated with <span class="gradient-text font-semibold">Highest Distinction</span> (CGPA: 3.97/4.00)</p>
+                                    <p class="text-lg">Ranked among the top graduates of the cohort with exceptional academic performance across all semesters.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold">Academic Performance</h3>
+                            </div>
+                            <div class="space-y-8">
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Overall Academic Performance</span>
+                                        <span class="skill-percentage">99.5%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 99.5%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Research & Thesis Work</span>
+                                        <span class="skill-percentage">98%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 98%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Technical Coursework</span>
+                                        <span class="skill-percentage">97%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 97%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Research Section -->
+            <section class="section" id="research">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title">Research & Innovation</h2>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-3xl font-bold">Automated Species Identification in Camera Trap Images for Wildlife Conservation</h3>
+                                <p class="text-muted text-lg">Department of Computer Science and Engineering, BRAC University</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                            <div>
+                                <h4 class="font-bold text-xl mb-4 gradient-text">Key Innovations</h4>
+                                <ul class="space-y-4 enhanced-list">
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                            <i class="fas fa-check text-blue-400"></i>
+                                        </div>
+                                        <span>Built hybrid <span class="font-semibold gradient-text">Swin Transformer–BiFPN–Faster R-CNN framework</span> enhanced with multimodal LLM</span>
+                                    </li>
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                            <i class="fas fa-check text-blue-400"></i>
+                                        </div>
+                                        <span>Addressed limitations in identifying small species under poor lighting and low-contrast conditions</span>
+                                    </li>
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                            <i class="fas fa-check text-blue-400"></i>
+                                        </div>
+                                        <span>Enhanced automated wildlife detection from camera trap data</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-bold text-xl mb-4 gradient-text">Methodology</h4>
+                                <ul class="space-y-4 enhanced-list">
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                            <i class="fas fa-check text-purple-400"></i>
+                                        </div>
+                                        <span>Introduced <span class="font-semibold gradient-text">dual-layer evaluation methodology</span></span>
+                                    </li>
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                            <i class="fas fa-check text-purple-400"></i>
+                                        </div>
+                                        <span>Merged quantitative NLP metrics with LLM-assisted qualitative analysis</span>
+                                    </li>
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0 mt-1">
+                                            <i class="fas fa-check text-purple-400"></i>
+                                        </div>
+                                        <span>Enabled robust assessment without prior task-specific training</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6 bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-2xl border border-blue-800/50">
+                            <h4 class="font-bold text-xl mb-3 text-yellow-400">Grant & Recognition</h4>
+                            <p class="text-lg"><span class="text-yellow-400 font-semibold">UIHP Pre-Seed Highest Grant Recipient (2025)</span> - Flagship Programme Under Digital Entrepreneurship and Innovation Ecosystem Development</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section class="section" id="projects">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title">Featured Projects</h2>
+                    
+                    <div class="projects-grid">
+                        <div class="project-card">
+                            <div class="project-tag">AI/ML</div>
+                            <h3 class="text-xl font-bold mb-3">Automated Wildlife Detection System</h3>
+                            <p class="text-muted mb-4">Deep learning system for species identification in camera trap images using Swin Transformers and Faster R-CNN.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm">Python</span>
+                                <span class="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm">PyTorch</span>
+                                <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">OpenCV</span>
+                            </div>
+                        </div>
+                        
+                        <div class="project-card">
+                            <div class="project-tag">Web Development</div>
+                            <h3 class="text-xl font-bold mb-3">AI-Powered Portfolio System</h3>
+                            <p class="text-muted mb-4">Interactive portfolio with AI chatbot assistant, dynamic visualizations, and responsive design.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm">JavaScript</span>
+                                <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm">HTML/CSS</span>
+                                <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">Tailwind</span>
+                            </div>
+                        </div>
+                        
+                        <div class="project-card">
+                            <div class="project-tag">Data Science</div>
+                            <h3 class="text-xl font-bold mb-3">Educational Performance Analytics</h3>
+                            <p class="text-muted mb-4">Data visualization and predictive analytics for academic performance tracking and improvement.</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm">R</span>
+                                <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm">Python</span>
+                                <span class="px-3 py-1 bg-orange-500/20 text-orange-400 rounded-full text-sm">Tableau</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Experience Section -->
+            <section class="section" id="experience">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title">Professional Journey</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold">Undergraduate Teaching Assistant/ Student Tutor</h3>
+                                    <p class="text-muted font-medium">BRAC University</p>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-date">Fall 2024 – Summer 2025</div>
+                                    <ul class="space-y-4 mt-4">
+                                        <li class="flex items-start gap-4">
+                                            <div class="w-2 h-2 rounded-full bg-blue-400 mt-2 flex-shrink-0"></div>
+                                            <span>Assisted course instructors in delivering lab sessions and tutorials for undergraduate Computer Science courses</span>
+                                        </li>
+                                        <li class="flex items-start gap-4">
+                                            <div class="w-2 h-2 rounded-full bg-blue-400 mt-2 flex-shrink-0"></div>
+                                            <span>Guided students in mastering programming fundamentals, algorithmic thinking, and problem-solving techniques</span>
+                                        </li>
+                                        <li class="flex items-start gap-4">
+                                            <div class="w-2 h-2 rounded-full bg-blue-400 mt-2 flex-shrink-0"></div>
+                                            <span>Evaluated assignments and quizzes under faculty supervision, maintaining accuracy, fairness, and academic integrity</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                                    <i class="fas fa-language"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-2xl font-bold">IELTS Consultant</h3>
+                                    <p class="text-muted font-medium">Private Practice</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-6">
+                                <div class="p-6 bg-gradient-to-r from-purple-900/30 to-pink-900/30 rounded-2xl">
+                                    <h4 class="font-bold text-xl mb-3">Expert User (Band 8)</h4>
+                                    <p class="text-muted">Demonstrates complete command of English language with appropriate, accurate, and fluent communication skills across all four modules.</p>
+                                </div>
+                                
+                                <ul class="space-y-4 enhanced-list">
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-star text-yellow-400"></i>
+                                        </div>
+                                        <span>Personalized coaching and strategy development for IELTS preparation</span>
+                                    </li>
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-star text-yellow-400"></i>
+                                        </div>
+                                        <span>Comprehensive focus on all four modules: Listening, Reading, Writing, Speaking</span>
+                                    </li>
+                                    <li class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
+                                            <i class="fas fa-star text-yellow-400"></i>
+                                        </div>
+                                        <span>Proven track record of helping students achieve their target scores</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section class="section" id="skills">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title">Technical Mastery</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="fas fa-code"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold">Technical Expertise</h3>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Computer Vision</span>
+                                        <span class="skill-percentage">95%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 95%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Deep Learning</span>
+                                        <span class="skill-percentage">90%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 90%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">AI/ML Development</span>
+                                        <span class="skill-percentage">87%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 87%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Research Methodology</span>
+                                        <span class="skill-percentage">88%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 88%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="fas fa-language"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold">Language & Teaching</h3>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">English Proficiency</span>
+                                        <span class="skill-percentage">100%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 100%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Teaching & Mentoring</span>
+                                        <span class="skill-percentage">85%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 85%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Communication Skills</span>
+                                        <span class="skill-percentage">92%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 92%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="skill-item">
+                                    <div class="skill-header">
+                                        <span class="skill-name">Academic Writing</span>
+                                        <span class="skill-percentage">90%</span>
+                                    </div>
+                                    <div class="skill-bar">
+                                        <div class="skill-progress" style="width: 90%" data-animated="true"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon">
+                                    <i class="fas fa-certificate"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold">Certifications</h3>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="p-5 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-2xl border border-blue-800/50 transition-transform hover:scale-105">
+                                    <h4 class="font-bold text-lg mb-2">AI+ Prompt Engineering</h4>
+                                    <p class="text-sm text-muted">AI CERTs™ | 2025</p>
+                                </div>
+                                
+                                <div class="p-5 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-2xl border border-blue-800/50 transition-transform hover:scale-105">
+                                    <h4 class="font-bold text-lg mb-2">MLOps Fundamentals</h4>
+                                    <p class="text-sm text-muted">DataCamp | 2025</p>
+                                </div>
+                                
+                                <div class="p-5 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-2xl border border-blue-800/50 transition-transform hover:scale-105">
+                                    <h4 class="font-bold text-lg mb-2">Microsoft 365 Copilot</h4>
+                                    <p class="text-sm text-muted">Microsoft | 2025</p>
+                                </div>
+                                
+                                <div class="p-5 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-2xl border border-blue-800/50 transition-transform hover:scale-105">
+                                    <h4 class="font-bold text-lg mb-2">IELTS Band 8</h4>
+                                    <p class="text-sm text-muted">British Council | Expert User</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section class="section" id="contact">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="section-title">Get In Touch</h2>
+                    
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2">Location</h3>
+                                <p class="text-muted">Dhaka, Bangladesh</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2">Email</h3>
+                                <p class="text-muted">tahmidzidanabrar75@gmail.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2">Education</h3>
+                                <p class="text-muted">BRAC University, CSE</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xl mb-2">Language</h3>
+                                <p class="text-muted">IELTS 8 (Expert User)</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-16 text-center">
+                        <p class="text-muted text-xl mb-8 max-w-2xl mx-auto">For professional inquiries, collaboration opportunities or to learn more about my work</p>
+                        <button class="action-button" onclick="askChatbot('How can I contact Tahmid Abrar Zidan for professional opportunities?')">
+                            <i class="fas fa-robot"></i> Ask Assistant About Contact
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <footer class="py-8 border-t border-gray-800 text-center">
+                <p class="text-muted">© 2026 Tahmid Abrar Zidan. All rights reserved.</p>
+                <p class="text-muted mt-2">Built with passion and cutting-edge technology</p>
+            </footer>
+        </div>
+
+        <!-- Chatbot Sidebar -->
+        <div class="chatbot-sidebar collapsed" id="chatbotSidebar">
+            <div class="chat-container">
+                <!-- Header -->
+                <div class="sidebar-header">
+                    <div class="header-left">
+                        <div class="header-avatar">
+                            <div class="avatar bot">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="online-indicator"></div>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.25rem; font-weight: 800; margin: 0;">Tahmid's AI Assistant</h3>
+                            <p style="font-size: 0.85rem; margin: 0; font-weight: 500;" class="text-muted">v3.0 | Portfolio Guide & Expert</p>
+                        </div>
+                    </div>
+                    <div class="chat-controls">
+                        <button class="chat-control-btn" title="Export chat as PDF" id="exportPdfBtn">
+                            <i class="fas fa-file-pdf"></i>
+                        </button>
+                        <button class="chat-control-btn" title="Clear conversation" id="clearChatBtn">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages Area -->
+                <div class="messages-area" id="messagesArea">
+                    <!-- Welcome message -->
+                    <div class="message bot">
+                        <div class="avatar bot">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="bubble bot">
+                                <p style="margin: 0; font-size: 1rem; line-height: 1.7; font-weight: 500;">Hello! I'm Tahmid's Portfolio Assistant, your interactive guide to explore his exceptional professional journey, academic achievements, groundbreaking research, and personal accomplishments. How can I assist you today?</p>
+                                <div class="chat-commands" style="margin-top: 1rem;">
+                                    <div class="command-chip" data-command="/skills">Show Skills</div>
+                                    <div class="command-chip" data-command="/timeline">Show Timeline</div>
+                                    <div class="command-chip" data-command="/stats">Show Stats</div>
+                                    <div class="command-chip" data-command="/achievements">Achievements</div>
+                                </div>
+                            </div>
+                            <div class="message-actions">
+                                <button class="msg-action-btn speak-btn" title="Read aloud">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <button class="msg-action-btn copy-btn" title="Copy text">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <span class="timestamp" id="initialTimestamp"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick actions -->
+                    <div class="quick-actions" id="quickActions">
+                        <div class="action-chip" data-question="Education & Academic Background">
+                            <i class="fas fa-graduation-cap"></i> Education
+                        </div>
+                        <div class="action-chip" data-question="Research & Thesis Work">
+                            <i class="fas fa-flask"></i> Research
+                        </div>
+                        <div class="action-chip" data-question="Professional Experience">
+                            <i class="fas fa-briefcase"></i> Experience
+                        </div>
+                        <div class="action-chip" data-question="Skills & Certifications">
+                            <i class="fas fa-certificate"></i> Certifications
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="input-wrapper">
+                            <textarea id="messageInput" placeholder="Ask me anything about Tahmid's portfolio, research, or achievements..." rows="1"></textarea>
+                        </div>
+                        <button class="send-button" id="sendButton" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <p class="hint-text">Try: "Tell me about his research" or "What are his certifications?" or use commands like /skills</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Toggle Button -->
+    <button class="chatbot-toggle-btn collapsed" id="chatbotToggleBtn" title="Open AI Assistant">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <script>
+        // DOM Elements
+        const messagesArea = document.getElementById('messagesArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const chatbotSidebar = document.getElementById('chatbotSidebar');
+        const chatbotToggleBtn = document.getElementById('chatbotToggleBtn');
+        const portfolioContent = document.getElementById('portfolioContent');
+        const quickActions = document.getElementById('quickActions');
+        const particlesContainer = document.getElementById('particlesContainer');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const exportPdfBtn = document.getElementById('exportPdfBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const achievementBadge = document.getElementById('achievementBadge');
+        
+        // State variables
+        let isTyping = false;
+        let isDarkMode = true;
+        let voiceEnabled = false;
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let messageCount = 0;
+        let particles = [];
+        let chatStartTime = Date.now();
+        let isChatbotOpen = false;
+        
+        // Set initial timestamp
+        document.getElementById('initialTimestamp').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        // Initialize
+        function init() {
+            // Enable/disable send button based on input
+            messageInput.addEventListener('input', () => {
+                sendButton.disabled = !messageInput.value.trim();
+                autoResizeTextarea();
+            });
+            
+            // Send message on Enter key (without Shift)
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Send button click
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Toggle chatbot with button
+            chatbotToggleBtn.addEventListener('click', toggleChatbot);
+            
+            // Quick action chips
+            quickActions.querySelectorAll('.action-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const question = chip.getAttribute('data-question');
+                    askChatbot(question);
+                });
+            });
+            
+            // Command chips
+            document.querySelectorAll('.command-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const command = chip.getAttribute('data-command');
+                    handleCommand(command);
+                });
+            });
+            
+            // Smooth scroll for navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    scrollToSection(targetId);
+                });
+            });
+            
+            // Initialize with dark mode
+            updateTheme();
+            
+            // Create floating particles
+            createParticles();
+            
+            // Set up text-to-speech
+            if (!speechSynthesis) {
+                console.warn("Text-to-speech not supported in this browser");
+            }
+            
+            // Animate skill bars on scroll
+            animateSkillsOnScroll();
+            
+            // Add hover effects to cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-15px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+            
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Export PDF button
+            exportPdfBtn.addEventListener('click', exportChatAsPDF);
+            
+            // Clear chat button
+            clearChatBtn.addEventListener('click', () => {
+                confirmationModal.classList.add('active');
+            });
+            
+            // Modal buttons
+            document.getElementById('cancelClear')?.addEventListener('click', () => {
+                confirmationModal.classList.remove('active');
+            });
+            
+            document.getElementById('confirmClear')?.addEventListener('click', () => {
+                clearChat();
+                confirmationModal.classList.remove('active');
+            });
+        }
+        
+        // Toggle chatbot sidebar
+        function toggleChatbot() {
+            isChatbotOpen = !isChatbotOpen;
+            
+            if (isChatbotOpen) {
+                chatbotSidebar.classList.remove('collapsed');
+                chatbotToggleBtn.classList.remove('collapsed');
+                chatbotToggleBtn.innerHTML = '<i class="fas fa-times"></i>';
+                chatbotToggleBtn.title = "Close AI Assistant";
+                // Focus on input when opening
+                setTimeout(() => {
+                    messageInput.focus();
+                }, 300);
+            } else {
+                chatbotSidebar.classList.add('collapsed');
+                chatbotToggleBtn.classList.add('collapsed');
+                chatbotToggleBtn.innerHTML = '<i class="fas fa-robot"></i>';
+                chatbotToggleBtn.title = "Open AI Assistant";
+            }
+        }
+        
+        // Programmatically ask chatbot
+        function askChatbot(question) {
+            if (!isChatbotOpen) {
+                toggleChatbot();
+                setTimeout(() => {
+                    messageInput.value = question;
+                    sendButton.disabled = false;
+                    autoResizeTextarea();
+                    sendMessage();
+                }, 300);
+            } else {
+                messageInput.value = question;
+                sendButton.disabled = false;
+                autoResizeTextarea();
+                sendMessage();
+            }
+        }
+        
+        // Scroll to section
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Animate skills on scroll
+        function animateSkillsOnScroll() {
+            const skillBars = document.querySelectorAll('.skill-progress[data-animated="true"]');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const width = entry.target.style.width;
+                        entry.target.style.width = '0';
+                        setTimeout(() => {
+                            entry.target.style.width = width;
+                        }, 100);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3 });
+            
+            skillBars.forEach(bar => observer.observe(bar));
+        }
+        
+        // Create floating particles
+        function createParticles() {
+            const particleCount = 40;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random properties
+                const size = Math.random() * 12 + 8;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const duration = Math.random() * 40 + 20;
+                const delay = Math.random() * 10;
+                const colors = [
+                    'linear-gradient(45deg, #3b82f6, #8b5cf6)',
+                    'linear-gradient(45deg, #10b981, #059669)',
+                    'linear-gradient(45deg, #ec4899, #d946ef)',
+                    'linear-gradient(45deg, #f59e0b, #d97706)'
+                ];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${x}vw`;
+                particle.style.top = `${y}vh`;
+                particle.style.background = color;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.15 + 0.05;
+                
+                particlesContainer.appendChild(particle);
+                particles.push(particle);
+            }
+        }
+        
+        // Auto-resize textarea
+        function autoResizeTextarea() {
+            messageInput.style.height = 'auto';
+            const newHeight = Math.min(messageInput.scrollHeight, 150);
+            messageInput.style.height = newHeight + 'px';
+        }
+        
+        // Toggle theme
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            updateTheme();
+        }
+        
+        // Update theme
+        function updateTheme() {
+            const body = document.body;
+            const animatedBg = document.querySelector('.animated-bg');
+            const themeIcon = themeToggle.querySelector('i');
+            
+            if (isDarkMode) {
+                body.classList.remove('light-mode');
+                body.classList.add('dark-mode');
+                animatedBg.classList.remove('light');
+                animatedBg.classList.add('dark');
+                themeIcon.className = 'fas fa-moon';
+            } else {
+                body.classList.remove('dark-mode');
+                body.classList.add('light-mode');
+                animatedBg.classList.remove('dark');
+                animatedBg.classList.add('light');
+                themeIcon.className = 'fas fa-sun';
+            }
+        }
+        
+        // Show achievement badge
+        function showAchievementBadge() {
+            achievementBadge.style.display = 'flex';
+            setTimeout(() => {
+                achievementBadge.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Export chat as PDF
+        function exportChatAsPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            doc.setFontSize(20);
+            doc.text("Chat Conversation with Tahmid's AI Assistant", 10, 10);
+            
+            // Add timestamp
+            doc.setFontSize(10);
+            doc.text(`Exported on: ${new Date().toLocaleString()}`, 10, 20);
+            
+            // Get all messages
+            const messages = messagesArea.querySelectorAll('.message');
+            let yPosition = 30;
+            
+            messages.forEach((message, index) => {
+                const isBot = message.classList.contains('bot');
+                const bubble = message.querySelector('.bubble');
+                const text = bubble ? bubble.textContent : '';
+                const timestamp = message.querySelector('.timestamp')?.textContent || '';
+                
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 10;
+                }
+                
+                // Add sender label
+                doc.setFontSize(12);
+                doc.setTextColor(isBot ? 59 : 16, isBot ? 130 : 185, isBot ? 246 : 129);
+                doc.text(`${isBot ? 'AI Assistant' : 'You'}:`, 10, yPosition);
+                
+                // Add message text
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                const splitText = doc.splitTextToSize(text, 180);
+                doc.text(splitText, 10, yPosition + 5);
+                
+                // Add timestamp
+                doc.setFontSize(8);
+                doc.setTextColor(128, 128, 128);
+                doc.text(timestamp, 10, yPosition + 5 + (splitText.length * 5) + 2);
+                
+                yPosition += 15 + (splitText.length * 5) + 5;
+            });
+            
+            // Save the PDF
+            doc.save(`Tahmid-AI-Chat-${new Date().toISOString().slice(0, 10)}.pdf`);
+            
+            // Show success message
+            addMessage("Chat exported as PDF successfully!", 'bot');
+            showAchievementBadge();
+        }
+        
+        // Clear chat
+        function clearChat() {
+            const messages = messagesArea.querySelectorAll('.message:not(:first-child)');
+            messages.forEach(msg => msg.remove());
+            
+            // Clear quick actions
+            const quickActionsElements = messagesArea.querySelectorAll('.quick-actions');
+            quickActionsElements.forEach(el => el.remove());
+            
+            // Add confirmation message
+            addMessage("Conversation cleared. How can I assist you?", 'bot');
+        }
+        
+        // Download resume function
+        function downloadResume() {
+            // Open the Google Drive link in a new tab
+            window.open('https://drive.google.com/file/d/1rmgK0B3q0Bkub95O9BIMC4lp8X8CPRSK/view?usp=sharing', '_blank');
+        }
+        
+        // Send message function
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || isTyping) return;
+            
+            // Check if it's a command
+            if (text.startsWith('/')) {
+                handleCommand(text);
+                messageInput.value = '';
+                sendButton.disabled = true;
+                messageInput.style.height = 'auto';
+                return;
+            }
+            
+            // Add user message
+            addMessage(text, 'user');
+            messageInput.value = '';
+            sendButton.disabled = true;
+            messageInput.style.height = 'auto';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate bot response delay
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getResponse(text);
+                addMessage(response, 'bot');
+                messageCount++;
+                
+                // Check for achievement
+                if (messageCount === 5) {
+                    setTimeout(() => {
+                        addMessage("Achievement unlocked: Chat Master! You've asked 5 questions. Feel free to ask anything else!", 'bot');
+                        showAchievementBadge();
+                    }, 500);
+                }
+            }, 800);
+        }
+        
+        // Add message to chat
+        function addMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div class="avatar ${type}">
+                    ${type === 'bot' ? `<i class="fas fa-robot"></i>` : `<i class="fas fa-user"></i>`}
+                </div>
+                <div class="message-content">
+                    <div class="bubble ${type}">
+                        <div style="margin: 0; font-size: 1rem; line-height: 1.7; font-weight: 500;">${formatText(text)}</div>
+                    </div>
+                    ${type === 'bot' ? `
+                    <div class="message-actions">
+                        <button class="msg-action-btn speak-btn" title="Read aloud">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <button class="msg-action-btn copy-btn" title="Copy text">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    ` : ''}
+                    <span class="timestamp">${timestamp}</span>
+                </div>
+            `;
+            
+            messagesArea.appendChild(messageDiv);
+            
+            // Add event listeners for action buttons
+            if (type === 'bot') {
+                const speakBtn = messageDiv.querySelector('.speak-btn');
+                const copyBtn = messageDiv.querySelector('.copy-btn');
+                
+                speakBtn.addEventListener('click', () => {
+                    speakText(text);
+                });
+                
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(text.replace(/<[^>]*>/g, ''))
+                        .then(() => {
+                            copyBtn.innerHTML = '<i class="fas fa-check"></i>';
+                            copyBtn.title = "Copied!";
+                            setTimeout(() => {
+                                copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
+                                copyBtn.title = "Copy text";
+                            }, 2000);
+                        });
+                });
+            }
+            
+            // Auto-scroll to bottom with smooth behavior
+            setTimeout(() => {
+                messagesArea.scrollTo({
+                    top: messagesArea.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 100);
+        }
+        
+        // Format text with enhancements (without bold tags to avoid TTS issues)
+        function formatText(text) {
+            // Remove any HTML tags for clean text display
+            let formattedText = text
+                .replace(/<strong>/g, '')
+                .replace(/<\/strong>/g, '');
+                
+            return formattedText;
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            isTyping = true;
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="avatar bot">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="bubble bot">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            messagesArea.appendChild(typingDiv);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+        
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+            isTyping = false;
+        }
+        
+        // Handle commands
+        function handleCommand(command) {
+            switch(command) {
+                case '/skills':
+                    addMessage("Here's a detailed breakdown of Tahmid's technical skills:\n\n" +
+                               "• Computer Vision (95%): Expertise in Swin Transformers, Faster R-CNN, object detection\n" +
+                               "• Deep Learning (90%): Neural networks, model optimization, training pipelines\n" +
+                               "• English Proficiency (100%): IELTS 8, expert user level, teaching experience\n" +
+                               "• Research Methodology (88%): Academic research, paper writing, experimental design\n" +
+                               "• Teaching & Mentoring (85%): Undergraduate teaching, IELTS consulting\n" +
+                               "• AI/ML Tools (87%): Prompt engineering, MLOps, Microsoft 365 Copilot", 'bot');
+                    break;
+                    
+                case '/timeline':
+                    addMessage("Here's Tahmid's career timeline:\n\n" +
+                               "• 2025: Graduated with Highest Distinction (CGPA 3.97) from BRAC University\n" +
+                               "• 2025: Received UIHP Pre-Seed Highest Grant for innovative research\n" +
+                               "• 2024-2025: Served as Undergraduate Teaching Assistant\n" +
+                               "• 2024: Earned AI+ Prompt Engineering Certification\n" +
+                               "• 2023-2024: Conducted research on Automated Species Identification\n" +
+                               "• 2018: Finalist in Inter-College English Olympiad", 'bot');
+                    break;
+                    
+                case '/stats':
+                    addMessage("Tahmid's key statistics:\n\n" +
+                               "• Academic Excellence: CGPA 3.97 (Highest Distinction)\n" +
+                               "• Language Mastery: IELTS 8/9 (Expert User)\n" +
+                               "• Research Output: 1 major thesis + multiple certifications\n" +
+                               "• Teaching Experience: 1+ year as teaching assistant\n" +
+                               "• Certifications: 5+ professional certifications\n" +
+                               "• Awards: Multiple academic and research awards", 'bot');
+                    break;
+                    
+                case '/achievements':
+                    addMessage("Tahmid's notable achievements:\n\n" +
+                               "• Highest Distinction in BSc (BRAC University, 2025)\n" +
+                               "• UIHP Pre-Seed Highest Grant Recipient (2025)\n" +
+                               "• IELTS Score 8 (Expert User Category)\n" +
+                               "• AI+ Prompt Engineering Certification (2025)\n" +
+                               "• Inter-College English Olympiad Finalist (2018)\n" +
+                               "• MLOps Fundamentals Certification (DataCamp, 2025)", 'bot');
+                    break;
+                    
+                case '/contact':
+                    addMessage("Contact Information:\n\n" +
+                               "• Email: tahmidzidanabrar75@gmail.com\n" +
+                               "• GitHub: https://github.com/ZidanAbrar\n" +
+                               "• YouTube: https://www.youtube.com/@masterh.hasashi4587\n" +
+                               "• LinkedIn: https://www.linkedin.com/in/tahmid-zidan-09aa44303/\n" +
+                               "• Location: Dhaka, Bangladesh", 'bot');
+                    break;
+                    
+                case '/projects':
+                    addMessage("Featured Projects:\n\n" +
+                               "• Automated Wildlife Detection System: AI/ML project using Swin Transformers\n" +
+                               "• AI-Powered Portfolio System: Interactive portfolio with chatbot\n" +
+                               "• Educational Performance Analytics: Data visualization and predictive analytics\n" +
+                               "• More projects available on GitHub: https://github.com/ZidanAbrar", 'bot');
+                    break;
+                    
+                default:
+                    addMessage("Command not recognized. Available commands: /skills, /timeline, /stats, /achievements, /contact, /projects", 'bot');
+            }
+        }
+        
+        // Get bot response based on user input
+        function getResponse(userInput) {
+            const lowerInput = userInput.toLowerCase().trim();
+            
+            if (!lowerInput) {
+                return "I don't have specific information about that topic. Would you like to know about Tahmid's education, research, professional experience, certifications, or personal interests instead? You can also ask about his favorite game (God of War) or favorite food (meat with garlic/butter naan)!";
+            }
+            
+            // Greetings
+            if (lowerInput === 'hello' || lowerInput === 'hi' || lowerInput === 'hey' || lowerInput === 'hey there' || lowerInput === 'greetings' || lowerInput === 'yo' || lowerInput === 'whaddap' || lowerInput === 'ayo' || lowerInput === 'whats up') {
+                return "Hello! I'm Tahmid's Portfolio Assistant. I can provide detailed information about his education, research, professional experience, skills, and personal achievements. What would you like to know?";
+            }
+            
+            if (lowerInput.includes('thank') || lowerInput.includes('thanks')) {
+                return "You're welcome! Feel free to ask if you have any other questions about Tahmid's background or achievements!";
+            }
+
+            // Age
+            if (lowerInput.includes('age') || lowerInput.includes('old') || lowerInput.includes('born') || lowerInput.includes('birthday') || lowerInput.includes('birth')) {
+                return "Tahmid is 25 years old.";
+            }
+
+            // Height
+            if (lowerInput.includes('height') || lowerInput.includes('tall') || lowerInput.includes('how tall')) {
+                return "Tahmid is 6 feet tall (approximately 183 cm).";
+            }
+
+            // Education
+            if (lowerInput.includes('graduate') || lowerInput.includes('graduation') || lowerInput.includes('university') || lowerInput.includes('education') || lowerInput.includes('degree') || lowerInput.includes('cgpa') || lowerInput.includes('gpa') || lowerInput.includes('brac')) {
+                return "Tahmid graduated with Highest Distinction from the Department of Computer Science and Engineering, BRAC University with an exceptional CGPA of 3.97. His academic performance placed him among the top graduates of his cohort.";
+            }
+
+            // Favorite Game
+            if (lowerInput.includes('favorite game') || lowerInput.includes('favourite game') || lowerInput.includes('god of war')) {
+                return "Tahmid's favorite game is God of War. He admires its narrative depth, gameplay mechanics, and artistic direction.";
+            }
+            
+            // Favorite Food
+            if (lowerInput.includes('favorite food') || lowerInput.includes('favourite food') || lowerInput.includes('like to eat') || lowerInput.includes('favorite dish')) {
+                return "Tahmid's favorite food is any type of meat with garlic/butter naan. He particularly enjoys well-seasoned meat dishes paired with fresh, warm naan bread.";
+            }
+
+            // Thesis/Research
+            if (lowerInput.includes('thesis') || lowerInput.includes('research') || lowerInput.includes('research work') || lowerInput.includes('project') || lowerInput.includes('camera trap')) {
+                return `Department of Computer Science and Engineering, BRAC University
+
+Title: Automated Species Identification in Camera Trap Images for Wildlife Conservation
+
+• Built a hybrid Swin Transformer–BiFPN–Faster R-CNN framework enhanced with a multimodal LLM for automated wildlife detection from camera trap data, addressing limitations in identifying small species under poor lighting and low-contrast conditions.
+
+• Introduced a dual-layer evaluation methodology, merging quantitative NLP metrics with LLM-assisted qualitative analysis, enabling a robust assessment of detection reliability and behavioral reasoning without prior task-specific training.
+
+This research represents cutting-edge work in computer vision for conservation applications.`;
+            }
+            
+            // Professional Experience
+            if (lowerInput.includes('professional experience') || lowerInput.includes('experience') || lowerInput.includes('job experience') || lowerInput.includes('teaching assistant') || lowerInput.includes('work experience')) {
+                return `Undergraduate Teaching Assistant
+Department of Computer Science and Engineering, BRAC University
+Fall 2024 – Summer 2025
+
+• Assisted course instructors in delivering lab sessions and tutorials for undergraduate Computer Science courses.
+• Guided students in mastering programming fundamentals, algorithmic thinking, and problem-solving techniques.
+• Evaluated assignments and quizzes under faculty supervision, maintaining accuracy, fairness, and academic integrity.
+
+This role demonstrates Tahmid's ability to mentor others and contribute to academic excellence.`;
+            }
+            
+            // Certificates and Achievements
+            if (lowerInput.includes('certificate') || lowerInput.includes('achievement') || lowerInput.includes('award') || lowerInput.includes('honor') || lowerInput.includes('certification')) {
+                return `Certifications & Achievements
+
+• AI+ Prompt Engineering Certification | AI CERTs™ | 2025
+• MLOps Fundamentals | DataCamp | 2025
+• Microsoft 365 Copilot | Microsoft | 2025
+• Inter-College English Olympiad Finalist | 2018
+• UIHP Pre-Seed Highest Grant Recipient | UIHP Cohort, BRAC University | 2025
+• Highest Distinction in BSc | BRAC University | 2025
+
+These achievements reflect Tahmid's commitment to continuous learning and excellence across technical and linguistic domains.`;
+            }
+            
+            // Interests and hobbies
+            if (lowerInput.includes('interest') || lowerInput.includes('hobby') || lowerInput.includes('hobbies') || lowerInput.includes('like to do') || lowerInput.includes('free time') || lowerInput.includes('passion')) {
+                return "Tahmid has diverse interests including gaming (especially God of War), game development, cricket, and football. He enjoys both playing and analyzing sports, with Cristiano Ronaldo being his all-time favorite footballer and Real Madrid his favorite team. He also appreciates well-prepared meat dishes with garlic/butter naan.";
+            }
+            
+            // Job and Career
+            if (lowerInput.includes('job') || lowerInput.includes('work') || lowerInput.includes('career') || lowerInput.includes('profession') || lowerInput.includes('working') || lowerInput.includes('employment') || lowerInput.includes('consultant')) {
+                return "Tahmid works as a private IELTS consultant, helping students achieve their dream scores. His own IELTS score of 8 demonstrates his mastery of the English language, which he leverages to effectively guide others. Additionally, he serves as an Undergraduate Teaching Assistant in the Computer Science department at BRAC University.";
+            }
+            
+            // IELTS
+            if (lowerInput.includes('ielts') || lowerInput.includes('english test') || lowerInput.includes('english score')) {
+                return "Tahmid scored an impressive 8 in IELTS, which places him in the Expert User category. This exceptional achievement demonstrates his complete command of the English language, with appropriate, accurate, and fluent communication skills.";
+            }
+            
+            // Sports
+            if (lowerInput.includes('sport') || lowerInput.includes('cricket') || lowerInput.includes('football') || lowerInput.includes('soccer')) {
+                return "Tahmid is passionate about sports, especially cricket and football. He enjoys both watching and playing. His favorite football player is Cristiano Ronaldo, and his favorite team is Real Madrid (Hala Madrid!). In cricket, he appreciated Shakib Al Hasan's skills as an all-rounder.";
+            }
+
+            // Favorite Football Player
+            if (lowerInput.includes('favorite player') || lowerInput.includes('favourite player') || lowerInput.includes('favorite footballer') || lowerInput.includes('favourite footballer') || lowerInput.includes('ronaldo') || lowerInput.includes('cristiano')) {
+                return "Tahmid absolutely loves Cristiano Ronaldo. He's his all-time favorite player, admiring his work ethic, dedication, and consistent performance at the highest level of football.";
+            }
+
+            // Favorite Football Team
+            if (lowerInput.includes('favorite team') || lowerInput.includes('favourite team') || lowerInput.includes('favorite club') || lowerInput.includes('favourite club') || lowerInput.includes('real madrid') || lowerInput.includes('madrid')) {
+                return "Tahmid's favorite team is Real Madrid. Hala Madrid! He follows their matches closely and is a dedicated supporter of the club's rich history and success in European football.";
+            }
+
+            // Favorite Cricketer
+            if (lowerInput.includes('favorite cricketer') || lowerInput.includes('favourite cricketer') || lowerInput.includes('cricket player') || lowerInput.includes('shakib')) {
+                return "Tahmid doesn't have a current favorite cricketer, but he appreciated Shakib Al Hasan's skills as an all-rounder at some point. He values versatile players who contribute both with bat and ball.";
+            }
+            
+            // Gaming
+            if (lowerInput.includes('gaming') || lowerInput.includes('game') || lowerInput.includes('video game') || lowerInput.includes('gamer') || lowerInput.includes('game dev')) {
+                return "Tahmid loves gaming and game development. His favorite game is God of War, which he admires for its narrative, gameplay, and artistic direction. He enjoys exploring different game genres and understanding game mechanics, with a particular interest in the technical aspects of game development.";
+            }
+            
+            // Skills
+            if (lowerInput.includes('skill') || lowerInput.includes('ability') || lowerInput.includes('talent') || lowerInput.includes('good at') || lowerInput.includes('technical skill')) {
+                return "Tahmid has a diverse skill set including:\n\n• Academic Excellence: CGPA 3.97 with Highest Distinction\n• Language Proficiency: IELTS 8 (Expert User)\n• Teaching & Mentoring: IELTS consulting and undergraduate teaching assistance\n• Research: Computer vision, deep learning, wildlife conservation technology\n• Technical: Prompt engineering, MLOps, Microsoft 365 Copilot\n• Sports Analysis: Deep knowledge of football and cricket\n• Game Development: Interest in game mechanics and design";
+            }
+            
+            // Location
+            if (lowerInput.includes('dhaka') || lowerInput.includes('bangladesh') || lowerInput.includes('location') || lowerInput.includes('where') || lowerInput.includes('from') || lowerInput.includes('live')) {
+                return "Tahmid is from Dhaka, Bangladesh. He has spent most of his life in this vibrant, rapidly developing capital city while pursuing his academic and professional goals.";
+            }
+
+            // Girlfriend / Love
+            if (lowerInput.includes('girlfriend') || lowerInput.includes('girl friend') || lowerInput.includes('partner') || lowerInput.includes('wife') || lowerInput.includes('love') || lowerInput.includes('relationship') || lowerInput.includes('nafisa') || lowerInput.includes('oyshi')) {
+                return "Tahmid's love of his life is Nafisa Tabassum Oyshi, someone he loves with all his heart. She holds a very special place in his life and personal journey.";
+            }
+
+            // Father
+            if (lowerInput.includes('father') || lowerInput.includes('dad') || lowerInput.includes('papa') || lowerInput.includes('ziaur')) {
+                return "Tahmid's father is Ziaur Rahman. He has been a significant influence and source of support in Tahmid's life, contributing to his development.";
+            }
+
+            // Mother
+            if (lowerInput.includes('mother') || lowerInput.includes('mom') || lowerInput.includes('mum') || lowerInput.includes('mama') || lowerInput.includes('afroza') || lowerInput.includes('bithi')) {
+                return "Tahmid's mother is Afroza Bithi. She has played a crucial role in shaping Tahmid's values, character, and approach to life, providing constant support throughout his journey.";
+            }
+
+            // Family (general)
+            if (lowerInput.includes('family') || lowerInput.includes('parent') || lowerInput.includes('relative')) {
+                return "Tahmid's family consists of his parents Ziaur Rahman (father) and Afroza Bithi (mother). Family and personal relationships are very important to him, providing a strong foundation for his personal and professional pursuits.";
+            }
+
+            // Interesting facts
+            if (lowerInput.includes('interesting') || lowerInput.includes('fun fact') || lowerInput.includes('cool fact') || lowerInput.includes('unique') || lowerInput.includes('special')) {
+                return "Interesting facts about Tahmid:\n\n• Achieved Highest Distinction with a CGPA of 3.97\n• Scored IELTS 8 (Expert User level)\n• Conducted cutting-edge research on automated species identification for wildlife conservation\n• Recipient of the UIHP Pre-Seed Highest Grant\n• Combines technical expertise with linguistic mastery\n• Passionate about both technology (game development) and sports (football/cricket)\n• Enjoys God of War and meat with garlic/butter naan";
+            }
+
+            // Who is Tahmid (general question)
+            if (lowerInput.includes('who is tahmid') || lowerInput.includes('tell me about tahmid') || lowerInput.includes('about tahmid') || lowerInput.includes('summary') || lowerInput.includes('who is zidan')) {
+                return `Tahmid Abrar Zidan - Comprehensive Profile Summary
+
+• Education: Graduated with Highest Distinction (CGPA 3.97) from Department of Computer Science and Engineering, BRAC University
+• Research: Conducted advanced research on Automated Species Identification in Camera Trap Images using hybrid deep learning frameworks
+• Professional: IELTS consultant (score: 8) and Undergraduate Teaching Assistant at BRAC University
+• Achievements: Multiple certifications in AI/ML, UIHP grant recipient, English Olympiad finalist
+• Technical Skills: Prompt engineering, MLOps, computer vision, deep learning
+• Interests: Gaming (God of War), game development, football (Real Madrid, Cristiano Ronaldo), cricket
+• Personal: From Dhaka, Bangladesh; family includes parents Ziaur Rahman and Afroza Bithi; in a relationship with Nafisa Tabassum Oyshi
+• Food Preference: Enjoys meat dishes with garlic/butter naan
+
+Tahmid represents a unique blend of academic excellence, technical proficiency, and diverse personal interests.`;
+            }
+            
+            // Contact information
+            if (lowerInput.includes('contact') || lowerInput.includes('email') || lowerInput.includes('get in touch') || lowerInput.includes('reach')) {
+                return "You can contact Tahmid through:\n\n• Email: tahmidzidanabrar75@gmail.com\n• GitHub: https://github.com/ZidanAbrar\n• YouTube: https://www.youtube.com/@masterh.hasashi4587\n• LinkedIn: https://www.linkedin.com/in/tahmid-zidan-09aa44303/\n• Location: Dhaka, Bangladesh\n\nFor professional inquiries, collaboration opportunities, or to learn more about his work, feel free to reach out!";
+            }
+            
+            // Projects
+            if (lowerInput.includes('project') || lowerInput.includes('work on') || lowerInput.includes('build') || lowerInput.includes('create')) {
+                return "Tahmid has worked on several notable projects:\n\n• Automated Wildlife Detection System: Deep learning system for species identification using Swin Transformers and Faster R-CNN\n• AI-Powered Portfolio System: Interactive portfolio with chatbot assistant (like this one!)\n• Educational Performance Analytics: Data visualization and predictive analytics for academic tracking\n• More projects available on his GitHub: https://github.com/ZidanAbrar";
+            }
+            
+            // Default response
+            return "I don't have specific information about that topic. Would you like to know about Tahmid's education, research, professional experience, certifications, or personal interests instead? You can also ask about his favorite game (God of War) or favorite food (meat with garlic/butter naan)!";
+        }
+        
+        // Speak text using text-to-speech
+        function speakText(text) {
+            if (!speechSynthesis) return;
+            
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            
+            currentUtterance = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g, ''));
+            currentUtterance.rate = 1.0;
+            currentUtterance.pitch = 1.0;
+            currentUtterance.volume = 1.0;
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+        
+        
+        init();
+    </script>
+</body>
+</html>
